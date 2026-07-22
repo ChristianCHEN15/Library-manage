@@ -1,0 +1,72 @@
+<Page x:Class="Library_manage.Views.Pages.BookPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="图书管理" Height="450" Width="800">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 搜索栏 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBox Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" Width="240" Margin="0,0,5,0"/>
+            <Button Content="搜索" Command="{Binding SearchCommand}" Margin="0,0,5,0" Padding="5,2"/>
+            <Button Content="全部" Command="{Binding LoadAllCommand}" Padding="5,2"/>
+        </StackPanel>
+
+        <!-- 图书列表 -->
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Books}" SelectedItem="{Binding SelectedBook}"
+                  AutoGenerateColumns="True" Height="180" IsReadOnly="True"/>
+
+        <!-- 管理员表单（新增/编辑） -->
+        <GroupBox Grid.Row="2" Header="新增/编辑图书（管理员）" Margin="0,8,0,0">
+            <Grid Margin="5">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="ISBN：" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding EditIsbn}" Margin="0,2"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="书名：" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding EditTitle}" Margin="0,2"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="作者：" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding EditAuthor}" Margin="0,2"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="出版社：" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding EditPublisher}" Margin="0,2"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="分类：" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding EditCategory}" Margin="0,2"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="位置：" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="3" Text="{Binding EditLocation}" Margin="0,2"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="总数：" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding EditTotalCount}" Margin="0,2"/>
+                <TextBlock Grid.Row="3" Grid.Column="2" Text="可借：" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="3" Grid.Column="3" Text="{Binding EditAvailableCount}" Margin="0,2"/>
+
+                <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal" Margin="0,5,0,0">
+                    <Button Content="保存" Command="{Binding SaveCommand}" Margin="0,0,5,0" Padding="10,2"/>
+                    <Button Content="删除（软删）" Command="{Binding DeleteCommand}" Padding="10,2"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- 提示 -->
+        <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}" Foreground="Red" Margin="0,5,0,0"/>
+        <TextBlock Grid.Row="3" Text="{Binding SuccessMessage}" Foreground="Green" Margin="0,5,0,0" TextAlignment="Right"/>
+    </Grid>
+</Page>

@@ -1,0 +1,30 @@
+<Window x:Class="Library_manage.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="图书管理系统" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>   <!-- 侧栏 -->
+            <ColumnDefinition Width="*"/>      <!-- 内容区 -->
+        </Grid.ColumnDefinitions>
+
+        <!-- 侧栏 -->
+        <StackPanel Grid.Column="0" Width="160" Background="#F0F0F0">
+            <TextBlock Text="图书管理系统" Margin="10" FontWeight="Bold" FontSize="14"/>
+            <TextBlock Text="{Binding CurrentUserName, StringFormat='当前：{0}'}" Margin="10,0" Foreground="#555"/>
+            <Button Content="仪表盘" Command="{Binding NavigateCommand}" CommandParameter="dashboard" Margin="5"/>
+            <Button Content="图书管理" Command="{Binding NavigateCommand}" CommandParameter="books" Margin="5"/>
+            <Button Content="借阅管理" Command="{Binding NavigateCommand}" CommandParameter="borrowings" Margin="5"/>
+            <Button Content="读者管理" Command="{Binding NavigateCommand}" CommandParameter="users" Margin="5"
+                    Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}"/>
+            <Button Content="退出登录" Command="{Binding LogoutCommand}" Margin="5,20,5,5"/>
+        </StackPanel>
+
+        <!-- 内容区：Frame 导航（D4） -->
+        <Frame Grid.Column="1" x:Name="MainFrame" NavigationUIVisibility="Hidden"/>
+    </Grid>
+</Window>
