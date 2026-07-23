@@ -10,6 +10,7 @@ namespace Library_manage.Data
     public class BorrowingDao
     {
         public BorrowingRecord? GetById(int id)
+
         {
             using (var conn = DatabaseHelper.CreateConnection())
             {
@@ -68,7 +69,7 @@ namespace Library_manage.Data
             }
         }
 
-        // 借书。这是核心方法,所有检查和扣库存都放在同一个事务里一起做
+        // 借书。所有检查和扣库存都放在同一个事务里一起做
         // 检查不过就抛 BusinessRuleException,外面会显示给用户看
         public int CreateBorrowing(int userId, int bookId)
         {
@@ -81,22 +82,36 @@ namespace Library_manage.Data
                         // 第1步:看账号是不是正常的(在事务里查,避免查完到用之间被人改了)
                         string? status = conn.ExecuteScalar<string>(
                             "SELECT Status FROM Users WHERE Id = @UserId",
-                            new { UserId = userId }, tx);
-                        if (status == null) throw new BusinessRuleException("用户不存在");
-                        if (status != "Active") throw new BusinessRuleException("账户已停用,无法借书");
+                            new
+                             {
+                                UserId = userId
+                             }, tx);
+                        if (status == null) 
+                        throw new BusinessRuleException("用户不存在");
+                        if (status != "Active") 
+                        throw new BusinessRuleException("账户已停用,无法借书");
 
                         // 读这个用户的额度(借几本、借几天)
                         int maxBorrowCount = conn.ExecuteScalar<int>(
                             "SELECT MaxBorrowCount FROM Users WHERE Id = @UserId",
-                            new { UserId = userId }, tx);
+                            new 
+                            { 
+                                UserId = userId 
+                            }, tx);
                         int maxBorrowDays = conn.ExecuteScalar<int>(
                             "SELECT MaxBorrowDays FROM Users WHERE Id = @UserId",
-                            new { UserId = userId }, tx);
+                            new 
+                            { 
+                                UserId = userId 
+                            }, tx);
 
                         // 第2步:看借没借满(在事务里数一下,防止两个人同时借超了)
                         int currentBorrowCount = conn.ExecuteScalar<int>(
                             "SELECT COUNT(*) FROM BorrowingRecords WHERE UserId = @UserId AND Status = 'Borrowed'",
-                            new { UserId = userId }, tx);
+                            new 
+                            { 
+                                UserId = userId 
+                            }, tx);
                         if (currentBorrowCount >= maxBorrowCount)
                         {
                             throw new BusinessRuleException("已达借阅上限(" + maxBorrowCount + "本)");
@@ -105,14 +120,22 @@ namespace Library_manage.Data
                         // 第3步:有没有逾期没还的
                         bool hasOverdue = conn.ExecuteScalar<bool>(
                             "SELECT EXISTS(SELECT 1 FROM BorrowingRecords WHERE UserId = @UserId AND Status = 'Borrowed' AND datetime(DueDate) < datetime('now'))",
-                            new { UserId = userId }, tx);
-                        if (hasOverdue) throw new BusinessRuleException("有逾期未还图书,请先归还");
+                            new 
+                            { 
+                                UserId = userId 
+                            }, tx);
+                        if (hasOverdue) 
+                        throw new BusinessRuleException("有逾期未还图书,请先归还");
 
                         // 第4步:扣库存(带了 AvailableCount > 0 的条件,如果库存是0就一行都改不了)
                         int affected = conn.Execute(
                             "UPDATE Books SET AvailableCount = AvailableCount - 1 WHERE Id = @BookId AND AvailableCount > 0",
-                            new { BookId = bookId }, tx);
-                        if (affected == 0) throw new BusinessRuleException("库存不足");
+                            new
+                            { 
+                                BookId = bookId 
+                            }, tx);
+                        if (affected == 0) 
+                        throw new BusinessRuleException("库存不足");
 
                         // 插一条借阅记录。应还日期 = 今天 + 借阅天数
                         DateTime borrowDate = DateTime.Now;
@@ -121,7 +144,10 @@ namespace Library_manage.Data
                             "INSERT INTO BorrowingRecords (UserId, BookId, BorrowDate, DueDate, Status) " +
                             "VALUES (@UserId, @BookId, @BorrowDate, @DueDate, 'Borrowed'); " +
                             "SELECT last_insert_rowid();",
-                            new { UserId = userId, BookId = bookId, BorrowDate = borrowDate, DueDate = dueDate }, tx);
+                            new 
+                            { 
+                                UserId = userId, BookId = bookId, BorrowDate = borrowDate, DueDate = dueDate
+                            }, tx);
 
                         tx.Commit();
                         return id;
@@ -147,13 +173,21 @@ namespace Library_manage.Data
                     {
                         var record = conn.QueryFirstOrDefault<BorrowingRecord>(
                             "SELECT Id, UserId, BookId, BorrowDate, DueDate, ReturnDate, RenewCount, Status FROM BorrowingRecords WHERE Id = @Id",
-                            new { Id = borrowId }, tx);
-                        if (record == null) throw new BusinessRuleException("借阅记录不存在");
-                        if (record.Status != BorrowStatus.Borrowed) throw new BusinessRuleException("该记录已归还");
+                            new 
+                            { 
+                                Id = borrowId 
+                            }, tx);
+                        if (record == null) 
+                        throw new BusinessRuleException("借阅记录不存在");
+                        if (record.Status != BorrowStatus.Borrowed) 
+                        throw new BusinessRuleException("该记录已归还");
 
                         conn.Execute(
                             "UPDATE BorrowingRecords SET ReturnDate = @Now, Status = 'Returned' WHERE Id = @Id",
-                            new { Now = DateTime.Now, Id = borrowId }, tx);
+                            new
+                             {
+                                 Now = DateTime.Now, Id = borrowId 
+                             }, tx);
                         conn.Execute(
                             "UPDATE Books SET AvailableCount = AvailableCount + 1 WHERE Id = @BookId",
                             new
@@ -184,14 +218,20 @@ namespace Library_manage.Data
                     {
                         var record = conn.QueryFirstOrDefault<BorrowingRecord>(
                             "SELECT Id, UserId, BookId, BorrowDate, DueDate, ReturnDate, RenewCount, Status FROM BorrowingRecords WHERE Id = @Id",
-                            new { Id = borrowId }, tx);
+                            new
+                            { 
+                                Id = borrowId 
+                            }, tx);
                         if (record == null) throw new BusinessRuleException("借阅记录不存在");
                         if (record.Status != BorrowStatus.Borrowed) throw new BusinessRuleException("该记录已归还");
 
                         // 在事务里重新查一遍是不是逾期了
                         bool overdue = conn.ExecuteScalar<bool>(
                             "SELECT EXISTS(SELECT 1 FROM BorrowingRecords WHERE Id = @Id AND datetime(DueDate) < datetime('now'))",
-                            new { Id = borrowId }, tx);
+                            new 
+                            {
+                                Id = borrowId
+                            }, tx);
                         if (overdue) throw new BusinessRuleException("已逾期,请先归还");
 
                         if (record.RenewCount >= 2)
@@ -201,11 +241,17 @@ namespace Library_manage.Data
 
                         int maxBorrowDays = conn.ExecuteScalar<int>(
                             "SELECT MaxBorrowDays FROM Users WHERE Id = @UserId",
-                            new { UserId = record.UserId }, tx);
+                            new
+                            { 
+                                UserId = record.UserId 
+                            }, tx);
 
                         conn.Execute(
                             "UPDATE BorrowingRecords SET DueDate = @NewDueDate, RenewCount = RenewCount + 1 WHERE Id = @Id",
-                            new { NewDueDate = record.DueDate.AddDays(maxBorrowDays), Id = borrowId }, tx);
+                            new 
+                            { 
+                                NewDueDate = record.DueDate.AddDays(maxBorrowDays), Id = borrowId 
+                            }, tx);
 
                         tx.Commit();
                         return true;

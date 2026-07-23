@@ -51,8 +51,14 @@ namespace Library_manage.Mvvm
         // 这块是让 WPF 在界面变化时自动重新判断按钮能不能点
         public event EventHandler? CanExecuteChanged
         {
-            add { CommandManager.RequerySuggested += value; }
-            remove { CommandManager.RequerySuggested -= value; }
+            add
+            {
+                CommandManager.RequerySuggested += value;
+            }
+            remove
+            {
+                CommandManager.RequerySuggested -= value;
+            }
         }
     }
 }

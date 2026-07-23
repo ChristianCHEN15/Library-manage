@@ -3,9 +3,11 @@ namespace Library_manage.Models
     // 用户表对应的实体类,登录和借书额度都看这里
     public class User
     {
-        public int Id { get; set; }
+        private int _id;
+         public int Id { get => _id; set => _id = value; }
+       // public int Id { get; set; }
         public string Username { get; set; } = string.Empty;
-        public string PasswordHash { get; set; } = string.Empty;  // 课设里就存明文,名字沿用老的
+        public string PasswordHash { get; set; } = string.Empty;  
         public string RealName { get; set; } = string.Empty;
         public UserRole Role { get; set; } = UserRole.Student;
         public UserStatus Status { get; set; } = UserStatus.Active;
@@ -31,6 +33,8 @@ namespace Library_manage.Models
         {
             get { return Role == UserRole.Student; }
         }
+
+      
     }
 
     // 角色:学生 or 管理员

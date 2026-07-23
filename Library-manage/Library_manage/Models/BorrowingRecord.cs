@@ -29,7 +29,10 @@ namespace Library_manage.Models
         // 是不是已经还过了
         public bool IsReturned
         {
-            get { return ReturnDate != null; }
+            get 
+            { 
+                return ReturnDate != null;
+            }
         }
 
         // 能不能续借:还在借中、续借没到2次、没逾期

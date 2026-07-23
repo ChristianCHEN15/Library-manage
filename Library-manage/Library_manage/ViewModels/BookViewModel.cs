@@ -15,21 +15,36 @@ namespace Library_manage.ViewModels
         private List<Book> _books = new List<Book>();
         public List<Book> Books
         {
-            get { return _books; }
-            private set { Set(ref _books, value); }
+            get
+            {
+                return _books;
+            }
+            private set
+            {
+                Set(ref _books, value);
+            }
         }
 
         private string _keyword = string.Empty;
         public string Keyword
         {
-            get { return _keyword; }
-            set { Set(ref _keyword, value); }
+            get
+            {
+                return _keyword;
+            }
+            set
+            {
+                Set(ref _keyword, value);
+            }
         }
 
         private Book? _selectedBook;
         public Book? SelectedBook
         {
-            get { return _selectedBook; }
+            get
+            {
+                return _selectedBook;
+            }
             set
             {
                 if (Set(ref _selectedBook, value))
@@ -80,55 +95,103 @@ namespace Library_manage.ViewModels
 
         public string EditIsbn
         {
-            get { return _editIsbn; }
-            set { Set(ref _editIsbn, value); }
+            get
+            {
+                return _editIsbn;
+            }
+            set
+            {
+                Set(ref _editIsbn, value);
+            }
         }
         private string _editTitle = string.Empty;
         public string EditTitle
         {
-            get { return _editTitle; }
-            set { Set(ref _editTitle, value); }
+            get
+            {
+                return _editTitle;
+            }
+            set
+            {
+                Set(ref _editTitle, value);
+            }
         }
         private string _editAuthor = string.Empty;
         public string EditAuthor
         {
-            get { return _editAuthor; }
-            set { Set(ref _editAuthor, value); }
+            get
+            {
+                return _editAuthor;
+            }
+            set
+            {
+                Set(ref _editAuthor, value);
+            }
         }
         private string _editPublisher = string.Empty;
         public string EditPublisher
         {
-            get { return _editPublisher; }
-            set { Set(ref _editPublisher, value); }
+            get
+            {
+                return _editPublisher;
+            }
+            set
+            {
+                Set(ref _editPublisher, value);
+            }
         }
 
         private string _editCategory = string.Empty;
         public string EditCategory
         {
-            get { return _editCategory; }
-            set { Set(ref _editCategory, value); }
+            get
+            {
+                return _editCategory;
+            }
+            set
+            {
+                Set(ref _editCategory, value);
+            }
         }
         private string _editLocation = string.Empty;
         public string EditLocation
         {
-            get { return _editLocation; }
-            set { Set(ref _editLocation, value); }
+            get
+            {
+                return _editLocation;
+            }
+            set
+            {
+                Set(ref _editLocation, value);
+            }
         }
         private int _editTotalCount;
         public int EditTotalCount
         {
-            get { return _editTotalCount; }
-            set { Set(ref _editTotalCount, value); }
+            get
+            {
+                return _editTotalCount;
+            }
+            set
+            {
+                Set(ref _editTotalCount, value);
+            }
         }
         private int _editAvailableCount;
         public int EditAvailableCount
         {
-            get { return _editAvailableCount; }
-            set { Set(ref _editAvailableCount, value); }
+            get
+            {
+                return _editAvailableCount;
+            }
+            set
+            {
+                Set(ref _editAvailableCount, value);
+            }
         }
 
         public RelayCommand SearchCommand
-        { 
+        {
             get;
         }
         public RelayCommand LoadAllCommand
@@ -136,7 +199,7 @@ namespace Library_manage.ViewModels
             get;
         }
         public RelayCommand SaveCommand
-        { 
+        {
             get;
         }     // 新增或编辑,看 SelectedBook 有没有值
         public RelayCommand DeleteCommand
@@ -144,10 +207,28 @@ namespace Library_manage.ViewModels
             get;
         }   // 管理员软删除
         
-        
+        //在图书管理界面判断是否是管理员身份
+        // 用 backing field 存住,构造时读一次,这样 WPF 绑定能稳定拿到值并随通知刷新
+        private bool _isAdmin;
+        public bool IsAdmin
+        {
+            get 
+            {
+                return _isAdmin;
+            }
+            private set 
+            {
+                Set(ref _isAdmin, value);
+            }
+        }
+
 
         public BookViewModel()
         {
+            // 构造时就把当前登录用户的角色读出来,管理员才 true
+            User? current = AuthService.CurrentUser;
+            _isAdmin = current != null && current.IsAdmin;
+
             SearchCommand = new RelayCommand(Search, () => !IsBusy);
             LoadAllCommand = new RelayCommand(LoadAll, () => !IsBusy);
             SaveCommand = new RelayCommand(Save, () => !IsBusy);

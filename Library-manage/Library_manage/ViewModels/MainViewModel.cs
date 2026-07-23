@@ -8,26 +8,41 @@ namespace Library_manage.ViewModels
     public class MainViewModel : ViewModelBase
     {
         private readonly AuthService _auth;
-
         public string CurrentUserName
         {
-            get { return _auth.CurrentUserName; }
+            get
+            {
+
+                return _auth.CurrentUserName;
+            }
         }
         public bool IsAdmin
         {
-            get { return _auth.IsAdmin; }
+            get
+            {
+                return _auth.IsAdmin;
+            }
         }
         public bool IsStudent
         {
-            get { return _auth.IsStudent; }
+            get
+            {
+                return _auth.IsStudent;
+            }
         }
 
         private string _currentPage = "dashboard";
         // 当前是哪个页面:dashboard / books / borrowings / users
         public string CurrentPage
         {
-            get { return _currentPage; }
-            set { Set(ref _currentPage, value); }
+            get
+            {
+                return _currentPage;
+            }
+            set
+            {
+                Set(ref _currentPage, value);
+            }
         }
 
         public RelayCommand NavigateCommand

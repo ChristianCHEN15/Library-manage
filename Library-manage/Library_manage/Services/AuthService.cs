@@ -20,14 +20,18 @@ namespace Library_manage.Services
         // 实例方法里也能拿到当前用户
         public User? Current
         {
-            get { return CurrentUser; }
+            get
+            {
+                return CurrentUser;
+            }
         }
 
         public bool IsAdmin
         {
             get
             {
-                if (CurrentUser == null) return false;
+                if (CurrentUser == null)
+                    return false;
                 return CurrentUser.IsAdmin;
             }
         }
@@ -36,7 +40,8 @@ namespace Library_manage.Services
         {
             get
             {
-                if (CurrentUser == null) return false;
+                if (CurrentUser == null)
+                    return false;
                 return CurrentUser.IsStudent;
             }
         }
@@ -45,7 +50,8 @@ namespace Library_manage.Services
         {
             get
             {
-                if (CurrentUser == null) return string.Empty;
+                if (CurrentUser == null)
+                    return string.Empty;
                 return CurrentUser.RealName;
             }
         }
@@ -67,10 +73,12 @@ namespace Library_manage.Services
         public User? Login(string username, string password)
         {
             User? user = _userDao.GetByUsername(username);
-            if (user == null) return null;
+            if (user == null)
+                return null;
 
             // 课设里直接明文比一下
-            if (user.PasswordHash != password) return null;
+            if (user.PasswordHash != password)
+                return null;
 
             if (!user.IsActive)
             {

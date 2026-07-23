@@ -39,3 +39,11 @@ TestResults/
 
 # CodeGraph index
 .codegraph/
+
+# Build intermediate
+[Bb]in/
+[Oo]bj/
+
+# VS Code
+.vscode/
+*.code-workspace

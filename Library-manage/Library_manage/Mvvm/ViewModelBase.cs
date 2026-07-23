@@ -37,7 +37,7 @@ namespace Library_manage.Mvvm
         // 是不是正在加载中,界面可以拿这个绑加载动画、禁用按钮
         public bool IsBusy
         {
-            get { return _isBusy; }
+            get {return  _isBusy;}
             set { Set(ref _isBusy, value); }
         }
 
